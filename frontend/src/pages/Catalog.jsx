@@ -64,6 +64,9 @@ export default function Catalog() {
           name: m.title,
           sku: m.sku,
           description: m.description || "",
+          seller: (m.suppliers && m.suppliers.length > 0) ? m.suppliers[0].name : null,
+          avg_rating: m.avg_rating ?? null,
+          recent_reviews: m.recent_reviews || [],
           price,
           unit: m.unit || "bag",
           stock_qty: m.stock_qty,
@@ -261,7 +264,15 @@ export default function Catalog() {
 
                 <div className="product-body">
                   <h3 className="product-name">{p.name}</h3>
+                  {p.seller && <div className="product-seller">Sold by <b>{p.seller}</b></div>}
                   <p className="product-desc">{p.description}</p>
+
+                  {/* Stars */}
+                  {p.avg_rating ? (
+                    <div className="product-stars">{"★".repeat(Math.round(p.avg_rating))} <span className="star-small">{p.avg_rating.toFixed(1)}</span></div>
+                  ) : (
+                    <div className="product-stars" style={{ color: '#999' }}>No ratings yet</div>
+                  )}
 
                   <div className="product-price-row">
                     <div>
@@ -272,6 +283,15 @@ export default function Catalog() {
                       {p.note && <div className="product-note">{p.note}</div>}
                     </div>
                   </div>
+
+                  {/* Recent customer feedback */}
+                  {p.recent_reviews && p.recent_reviews.length > 0 && (
+                    <div className="product-feedback">
+                      {p.recent_reviews.map((r, idx) => (
+                        <div key={idx} className="feedback-row">{r.rating}★ — {r.comment || 'No comment'}</div>
+                      ))}
+                    </div>
+                  )}
 
                   <div className="product-actions">
                     <button className="btn-outline" onClick={() => navigate(`/materials/${p.id}`)}>View Details</button>

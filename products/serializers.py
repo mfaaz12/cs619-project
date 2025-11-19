@@ -4,6 +4,8 @@ from rest_framework import serializers
 
 from .models import Category, Material, PriceTier, Alert
 from suppliers.models import Supplier
+from orders.models import Review
+from django.db.models import Avg
 
 
 # ─────────── Category / PriceTier / Material ───────────
@@ -59,6 +61,8 @@ class MaterialCatalogSerializer(serializers.ModelSerializer):
     price_wholesale = serializers.SerializerMethodField()
     prices = PriceTierSerializer(many=True, read_only=True)
     suppliers = serializers.SerializerMethodField()
+    avg_rating = serializers.SerializerMethodField()
+    recent_reviews = serializers.SerializerMethodField()
 
     class Meta:
         model = Material
@@ -76,6 +80,8 @@ class MaterialCatalogSerializer(serializers.ModelSerializer):
             "price_wholesale",
             "prices",
             "suppliers",
+            "avg_rating",
+            "recent_reviews",
             "created_at",
             "updated_at",
         ]
@@ -115,6 +121,18 @@ class MaterialCatalogSerializer(serializers.ModelSerializer):
 
     def get_suppliers(self, obj):
         return [{"id": s.id, "name": s.name} for s in obj.suppliers.all()]
+
+    def get_avg_rating(self, obj):
+        # compute average rating for this material based on related order reviews
+        qs = Review.objects.filter(order__items__material=obj)
+        agg = qs.aggregate(avg=Avg('rating'))
+        val = agg.get('avg')
+        return float(val) if val is not None else None
+
+    def get_recent_reviews(self, obj):
+        # return up to 2 recent review comments related to this material
+        qs = Review.objects.filter(order__items__material=obj).order_by('-created_at')[:2]
+        return [ {"rating": r.rating, "comment": r.comment, "created_at": r.created_at} for r in qs ]
 
 
 # ─────────── Alert Serializer (low stock alerts) ───────────

@@ -1,5 +1,8 @@
 from django.conf import settings
 from django.db import models
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+from django.contrib.auth import get_user_model
 
 
 class Supplier(models.Model):
@@ -34,3 +37,19 @@ class MaterialSupplier(models.Model):
 from django.db import models
 
 # Create your models here.
+
+
+# Auto-create a Supplier profile for users with role WHOLESALER
+User = get_user_model()
+
+
+@receiver(post_save, sender=User)
+def ensure_supplier_profile(sender, instance, created, **kwargs):
+    try:
+        role = (getattr(instance, "role", "") or "").upper()
+    except Exception:
+        role = ""
+
+    if role == "WHOLESALER":
+        # create or update supplier profile linked to this user
+        Supplier.objects.get_or_create(user=instance, defaults={"name": instance.username})

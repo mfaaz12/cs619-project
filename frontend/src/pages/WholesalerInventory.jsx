@@ -12,7 +12,7 @@ export default function WholesalerInventory() {
     title: "",
     sku: "",
     category: "",
-    unit: "bag",
+    unit: "BAG",
     stock_qty: 0,
     min_stock: 10,
     description: "",
@@ -29,7 +29,7 @@ export default function WholesalerInventory() {
     setLoading(true);
     setError("");
     try {
-      const { data } = await client.get("/api/materials/");
+      const { data } = await client.get("/materials/");
       setMaterials(Array.isArray(data) ? data : data.results ?? []);
     } catch (e) {
       console.error(e);
@@ -41,7 +41,7 @@ export default function WholesalerInventory() {
 
   const loadCategories = async () => {
     try {
-      const { data } = await client.get("/api/categories/");
+      const { data } = await client.get("/categories/");
       setCategories(Array.isArray(data) ? data : data.results ?? []);
     } catch (e) {
       console.warn("Failed to load categories", e);
@@ -50,7 +50,7 @@ export default function WholesalerInventory() {
 
   const startCreate = () => {
     setEditing(null);
-    setForm({ title: "", sku: "", category: "", unit: "bag", stock_qty: 0, min_stock: 10, description: "" });
+    setForm({ title: "", sku: "", category: "", unit: "BAG", stock_qty: 0, min_stock: 10, description: "" });
     setShowForm(true);
   };
 
@@ -77,15 +77,18 @@ export default function WholesalerInventory() {
     setSubmitLoading(true);
     setSubmitError("");
     try {
+      // Normalize unit to backend choice codes (e.g. BAG, TON, PCS, PKG)
+      const payload = { ...form, unit: form.unit ? String(form.unit).toUpperCase() : form.unit };
+
       if (editing) {
-        await client.put(`/api/materials/${editing}/`, form);
+        await client.put(`/materials/${editing}/`, payload);
       } else {
-        await client.post(`/api/materials/`, form);
+        await client.post(`/materials/`, payload);
       }
       await load();
       setShowForm(false);
       setEditing(null);
-      setForm({ title: "", sku: "", category: "", unit: "bag", stock_qty: 0, min_stock: 10, description: "" });
+      setForm({ title: "", sku: "", category: "", unit: "BAG", stock_qty: 0, min_stock: 10, description: "" });
     } catch (err) {
       console.error(err);
       const msg = err?.response?.data?.detail || err?.response?.data?.title?.[0] || err?.message || "Failed to save product";
@@ -98,7 +101,7 @@ export default function WholesalerInventory() {
   const remove = async (id) => {
     if (!confirm("Delete this product?")) return;
     try {
-      await client.delete(`/api/materials/${id}/`);
+      await client.delete(`/materials/${id}/`);
       await load();
     } catch (e) {
       console.error(e);
@@ -110,7 +113,7 @@ export default function WholesalerInventory() {
     setShowForm(false);
     setEditing(null);
     setSubmitError("");
-    setForm({ title: "", sku: "", category: "", unit: "bag", stock_qty: 0, min_stock: 10, description: "" });
+    setForm({ title: "", sku: "", category: "", unit: "BAG", stock_qty: 0, min_stock: 10, description: "" });
   };
 
   return (

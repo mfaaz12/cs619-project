@@ -20,6 +20,7 @@ import BulkRequests from "./pages/BulkRequests";
 import SupplierBids from "./pages/SupplierBids";
 import ProductDetail from "./pages/ProductDetail";
 import WholesalerInventory from "./pages/WholesalerInventory";
+import RetailerPurchases from "./pages/RetailerPurchases";
 
 function WithNav({ children }) {
   return (
@@ -56,6 +57,14 @@ export default function App() {
             </WithNav>
           }
         />
+        <Route
+          path="/products"
+          element={
+            <WithNav>
+              <AdminMaterials />
+            </WithNav>
+          }
+        />
       </Route>
 
       {/* ─── Protected Routes ─── */}
@@ -71,6 +80,7 @@ export default function App() {
         <Route path="/wholesaler/inventory" element={<WithNav><WholesalerInventory /></WithNav>} />
         <Route path="/bulk-requests" element={<WithNav><BulkRequests /></WithNav>} />
         <Route path="/bids"      element={<WithNav><SupplierBids /></WithNav>} />
+        <Route path="/retailer/purchases" element={<WithNav><RetailerPurchases /></WithNav>} />
       </Route>
 
       {/* ─── Fallback ─── */}

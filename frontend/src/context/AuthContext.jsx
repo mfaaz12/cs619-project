@@ -1,8 +1,7 @@
 // src/context/AuthContext.jsx
-import { createContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../api/client";
-
-export const AuthContext = createContext(null);
+import AuthContext from "./AuthContext";
 
 export default function AuthProvider({ children }) {
   const [tokens, setTokens] = useState(() => {
